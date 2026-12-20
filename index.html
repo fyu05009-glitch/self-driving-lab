@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="面向大学一年级学生的交互式科普网页：通过感知、决策、控制三场模拟实验，理解自动驾驶系统如何工作。">
+  <meta name="theme-color" content="#f3f0e7">
+  <title>无人驾驶汽车｜智行实验室 · 交互科普</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2310231c'/%3E%3Cpath d='M32 13v38M20 25c4-7 20-7 24 0M14 35c7-12 29-12 36 0' fill='none' stroke='%23cdf65a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='45' r='4' fill='%23cdf65a'/%3E%3C/svg%3E">
+ <link rel="stylesheet" href="styles.css?v=20261220-3">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+
+  <!-- 图形符号库：图标与俯视车辆 -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="2.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.3"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M19 9a8 8 0 00-13.5-3L4 8M5 15a8 8 0 0013.5 3l1.5-2"/></symbol>
+    <symbol id="i-sensor" viewBox="0 0 24 24"><path d="M12 19v3M5.5 16a9 9 0 0113 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="16" r="1.3" fill="currentColor" stroke="none"/><path d="M3 20h18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-predict" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M17 3l3 2-2.5 2.5"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 000-6h-2a3 3 0 010-6h5"/></symbol>
+    <symbol id="i-control" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.5 10.5h17M12 14.4V21"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 016.5 6h1l1-2h7l1 2h1A2.5 2.5 0 0120 8.5v8a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5v-8z"/><circle cx="12" cy="12.5" r="3.4"/></symbol>
+    <symbol id="i-lidar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 3a9 9 0 019 9M12 3a9 9 0 00-9 9M6.5 12a5.5 5.5 0 0111 0"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 12l6.5-6.5M12 20a8 8 0 108-8M12 16a4 4 0 104-4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
+    <symbol id="i-fog" viewBox="0 0 24 24"><path d="M4 10h16M6 14h12M4 18h10M8 6h9"/></symbol>
+    <symbol id="i-car-side" viewBox="0 0 24 24"><path d="M3.5 15v-2.2l2-5a2 2 0 011.9-1.3h9.2a2 2 0 011.9 1.3l2 5V15a1 1 0 01-1 1H4.5a1 1 0 01-1-1z"/><path d="M5.5 12h13M7 16v2M17 16v2"/><circle cx="7.8" cy="13.3" r=".9" fill="currentColor" stroke="none"/><circle cx="16.2" cy="13.3" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M12 8l-2 5 3 3 1 5M10 13l-3 3M12 8l4 2 2 3M14 11l-2 5"/></symbol>
+    <symbol id="i-sign" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><text x="12" y="15.4" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none" font-family="Arial, sans-serif">40</text></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4-8h5l3 8M10 9L9 6h3M13 13h5M11.5 13l3-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M18 9h3.5M2.5 15H6M18 15h3.5"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M12 3v18M6 7h12M5 7l-2.5 6a3 3 0 005 0L5 7zM19 7l-2.5 6a3 3 0 005 0L19 7zM8 21h8"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M18.5 10A7.5 7.5 0 006 6.5L4 9M5.5 14A7.5 7.5 0 0018 17.5l2-2.5"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M5 12h5v6H5v-4c0-4 1-6 4-8M14 12h5v6h-5v-4c0-4 1-6 4-8" fill="currentColor" stroke="none"/></symbol>
+    <!-- 俯视车辆：车身颜色由外部 CSS 变量覆盖 -->
+    <symbol id="top-car" viewBox="-56 -74 112 148">
+      <ellipse cx="0" cy="8" rx="45" ry="66" fill="rgba(0,0,0,.28)"/>
+      <g fill="#07110e">
+        <rect x="-52" y="-48" width="15" height="30" rx="6"/>
+        <rect x="37" y="-48" width="15" height="30" rx="6"/>
+        <rect x="-52" y="20" width="15" height="30" rx="6"/>
+        <rect x="37" y="20" width="15" height="30" rx="6"/>
+      </g>
+      <rect x="-40" y="-68" width="80" height="136" rx="25" fill="var(--car-body,#cdf65a)"/>
+      <path d="M-27-38 Q0-52 27-38 L22-14 Q0-22-22-14 Z" fill="var(--car-glass,#142b22)"/>
+      <rect x="-23" y="-12" width="46" height="38" rx="11" fill="var(--car-roof,#1b382d)"/>
+      <path d="M-24 44 Q0 34 24 44 L22 54 Q0 45-22 54 Z" fill="var(--car-glass,#142b22)" opacity=".82"/>
+      <rect x="-30" y="-67" width="16" height="5" rx="2.5" fill="var(--head-light,#fff5c0)"/>
+      <rect x="14" y="-67" width="16" height="5" rx="2.5" fill="var(--head-light,#fff5c0)"/>
+      <rect x="-30" y="62" width="16" height="5" rx="2.5" fill="var(--tail-light,#8e3a2b)"/>
+      <rect x="14" y="62" width="16" height="5" rx="2.5" fill="var(--tail-light,#8e3a2b)"/>
+      <rect x="-49" y="-23" width="8" height="16" rx="4" fill="var(--car-body,#cdf65a)"/>
+      <rect x="41" y="-23" width="8" height="16" rx="4" fill="var(--car-body,#cdf65a)"/>
+      <circle cx="0" cy="4" r="7" fill="#0f211a" stroke="var(--car-body,#cdf65a)" stroke-width="2.5"/>
+      <path d="M-13-33 Q0-39 13-33" stroke="rgba(255,255,255,.25)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a class="brand" href="#top" aria-label="智行实验室，返回首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#10231c"/><path d="M22 9v25M13 18c3-5 15-5 18 0M9 25c5-9 21-9 26 0" fill="none" stroke="#cdf65a" stroke-width="3.2" stroke-linecap="round"/><circle cx="22" cy="32" r="2.6" fill="#cdf65a"/></svg>
+        </span>
+        <span class="brand-text"><strong>智行实验室</strong><small>AUTONOMY LAB</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="主导航">
+        <a href="#principle">工作原理</a>
+        <a href="#flow">数据流程</a>
+        <a href="#perception">感知实验</a>
+        <a href="#decision">决策实验</a>
+        <a href="#control">控制实验</a>
+        <a href="#quiz">知识自测</a>
+      </nav>
+      <a class="nav-cta" href="#perception"><span>开始实验</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav">
+        <span class="sr-only">打开导航菜单</span>
+        <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
+      <div class="container mobile-nav-inner">
+        <a href="#principle">工作原理 <span>01</span></a>
+        <a href="#flow">数据流程 <span>02</span></a>
+        <a href="#perception">感知实验 <span>03</span></a>
+        <a href="#decision">决策实验 <span>04</span></a>
+        <a href="#control">控制实验 <span>05</span></a>
+        <a href="#quiz">知识自测 <span>06</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <noscript><div class="noscript-banner">本页的互动实验与知识自测需要启用 JavaScript 才能运行。</div></noscript>
+
+  <main id="main">
+    <!-- 首页 / HERO -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow hero-eyebrow">
+            <span class="eyebrow-no">AI · 通识</span>
+            <span>交互科普实验</span>
+            <span class="eyebrow-vol">VOL. 01</span>
+          </div>
+          <h1 id="hero-title">
+            无人驾驶汽车
+            <span class="hero-title-sub">自动驾驶系统<br><span class="hero-title-line">如何<b>感知</b>、<b>决策</b>和<b>控制</b>？</span></span>
+          </h1>
+          <p class="hero-lead">从一束光、一次测距，到一脚刹车。走进自动驾驶系统的“驾驶舱”，亲手完成三场模拟实验，看懂 AI 如何把道路变成行动。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#perception">进入实验驾驶舱 <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+            <a class="btn btn-ghost" href="#principle">先看工作原理</a>
+          </div>
+          <div class="hero-background">
+            <span class="label">应用背景</span>
+            <p>从辅助驾驶到 Robotaxi、无人配送与港区物流，自动驾驶正从实验室驶向真实道路。它要解决的核心问题是：<strong>在不确定、不断变化的世界里，安全地做出行动。</strong></p>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-stage">
+            <div class="hero-stage-hud" aria-hidden="true">
+              <span>SIMULATION · 模拟演示</span>
+              <span class="live-pill"><i></i>自动行驶中</span>
+            </div>
+            <div class="hero-scene">
+              <svg class="hero-svg" viewBox="0 0 600 610" role="img" aria-labelledby="heroSvgTitle heroSvgDesc" preserveAspectRatio="xMidYMid slice">
+                <title id="heroSvgTitle">模拟演示：自动驾驶汽车在城市路口的感知画面</title>
+                <desc id="heroSvgDesc">俯视路口：一辆浅绿色自动驾驶汽车沿绿色虚线路径准备右转，系统识别出前车、行人与限速标志三个目标，并显示传感器扫描范围。</desc>
+                <defs>
+                  <radialGradient id="heroAmbient" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2c6350" stop-opacity=".55"/><stop offset="1" stop-color="#0c1d17" stop-opacity="0"/></radialGradient>
+                  <radialGradient id="heroAmbient2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#395627" stop-opacity=".36"/><stop offset="1" stop-color="#0c1d17" stop-opacity="0"/></radialGradient>
+                  <pattern id="heroDots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#eef6dd" opacity=".12"/></pattern>
+                  <pattern id="heroWindows" width="18" height="18" patternUnits="userSpaceOnUse"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#274335" opacity=".55"/></pattern>
+                  <linearGradient id="scanGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d2ff68" stop-opacity="0"/><stop offset="1" stop-color="#d2ff68" stop-opacity=".28"/></linearGradient>
+                  <clipPath id="heroClip"><rect width="600" height="610" rx="22"/></clipPath>
+                  <clipPath id="heroScanClip"><rect x="0" y="140" width="600" height="372"/></clipPath>
+                </defs>
+                <g clip-path="url(#heroClip)">
+                  <rect width="600" height="610" fill="#0c1d17"/>
+                  <circle cx="88" cy="86" r="215" fill="url(#heroAmbient)"/>
+                  <circle cx="548" cy="544" r="236" fill="url(#heroAmbient2)"/>
+                  <rect width="600" height="610" fill="url(#heroDots)"/>
+
+                  <!-- 街区建筑 -->
+                  <g fill="#11261f" stroke="#234035" stroke-width="1.4">
+                    <rect x="20" y="24" width="114" height="108" rx="14"/>
+                    <rect x="18" y="374" width="110" height="206" rx="14"/>
+                    <rect x="470" y="24" width="112" height="108" rx="14"/>
+                    <rect x="472" y="374" width="112" height="178" rx="14"/>
+                  </g>
+                  <rect x="28" y="32" width="98" height="58" rx="6" fill="url(#heroWindows)"/>
+                  <rect x="28" y="384" width="90" height="74" rx="6" fill="url(#heroWindows)"/>
+                  <rect x="480" y="32" width="92" height="58" rx="6" fill="url(#heroWindows)"/>
+                  <rect x="482" y="386" width="92" height="58" rx="6" fill="url(#heroWindows)"/>
+                  <g fill="#1a3a2d" stroke="#2f5a48" stroke-width="1.2">
+                    <circle cx="112" cy="225" r="12"/><circle cx="72" cy="252" r="8"/><circle cx="128" cy="348" r="7"/><circle cx="556" cy="236" r="11"/><circle cx="538" cy="344" r="7"/>
+                  </g>
+
+                  <!-- 道路与标线 -->
+                  <rect x="146" y="0" width="308" height="610" fill="#1d342c"/>
+                  <rect x="0" y="146" width="600" height="202" fill="#1d342c"/>
+                  <g fill="none" stroke="#577667" stroke-width="2" opacity=".7">
+                    <path d="M159 610V350M441 610V350M159 0V146M441 0V146"/>
+                    <path d="M0 159H146M454 159H600M0 335H146M454 335H600"/>
+                  </g>
+                  <g fill="none" stroke="#f3f0e7" stroke-width="2" opacity=".28" stroke-dasharray="12 14">
+                    <path d="M222 610V354M378 610V354M254 0V136M346 0V136"/>
+                  </g>
+                  <path d="M0 247H132M470 247H600" fill="none" stroke="#f3f0e7" stroke-width="2" opacity=".26" stroke-dasharray="12 14"/>
+                  <!-- 左侧斑马线 -->
+                  <g fill="#f3f0e7" opacity=".35">
+                    <rect x="32" y="181" width="82" height="10" rx="3"/><rect x="32" y="202" width="82" height="10" rx="3"/><rect x="32" y="223" width="82" height="10" rx="3"/><rect x="32" y="244" width="82" height="10" rx="3"/><rect x="32" y="265" width="82" height="10" rx="3"/><rect x="32" y="286" width="82" height="10" rx="3"/><rect x="32" y="307" width="82" height="10" rx="3"/>
+                  </g>
+                  <!-- 右侧斑马线 -->
+                  <g fill="#f3f0e7" opacity=".35">
+                    <rect x="466" y="174" width="34" height="11" rx="3"/><rect x="466" y="196" width="34" height="11" rx="3"/><rect x="466" y="218" width="34" height="11" rx="3"/><rect x="466" y="240" width="34" height="11" rx="3"/><rect x="466" y="262" width="34" height="11" rx="3"/><rect x="466" y="284" width="34" height="11" rx="3"/><rect x="466" y="306" width="34" height="11" rx="3"/>
+                  </g>
+                  <rect x="160" y="357" width="280" height="4" rx="2" fill="#f3f0e7" opacity=".36"/>
+                  <g fill="none" stroke="#f3f0e7" stroke-width="3" stroke-linecap="round" opacity=".24">
+                    <path d="M350 563v-32m0 0l-12 13m12-13l12 13"/>
+                  </g>
+
+                  <!-- 传感器扫描范围 -->
+                  <g fill="none" stroke="#cdf65a">
+                    <circle cx="300" cy="506" r="152" stroke-opacity=".17" stroke-width="1.5" stroke-dasharray="3 8"/>
+                    <circle cx="300" cy="506" r="244" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="3 9"/>
+                    <circle cx="300" cy="506" r="336" stroke-opacity=".1" stroke-width="1.5" stroke-dasharray="3 10"/>
+                  </g>
+                  <g clip-path="url(#heroScanClip)">
+                    <path class="hero-sweep" d="M300 506 L0 212 A420 420 0 0 1 600 212 Z" fill="url(#scanGrad)"/>
+                  </g>
+
+                  <!-- 规划路径 -->
+                  <path class="hero-route" d="M300 500 V300 Q300 247 353 247 H604" fill="none" stroke="#cdf65a" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 13"/>
+                  <path d="M580 247l12 0m-5-5l5 5-5 5" fill="none" stroke="#cdf65a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+                  <!-- 世界中的交通参与者 -->
+                  <g transform="translate(508 247) rotate(90) scale(0.69)" style="--car-body:#f0eee2;--car-glass:#13261e;--car-roof:#1c332a;--tail-light:#ff6a4d">
+                    <use href="#top-car" x="-56" y="-74" width="112" height="148"/>
+                  </g>
+                  <g transform="translate(88 247)">
+                    <circle class="hero-ping" cx="0" cy="0" r="23" fill="none" stroke="#ffd08a" stroke-width="1.4"/>
+                    <ellipse cx="0" cy="11" rx="13" ry="7" fill="rgba(0,0,0,.28)"/>
+                    <rect x="-8" y="1" width="6" height="14" rx="3" fill="#ffcf7a" transform="rotate(20 -5 8)"/>
+                    <rect x="2" y="1" width="6" height="14" rx="3" fill="#ffcf7a" transform="rotate(-22 5 8)"/>
+                    <ellipse cx="0" cy="0" rx="12" ry="8" fill="#ff8a63"/>
+                    <circle cx="0" cy="-8" r="6.5" fill="#ffd08a"/>
+                  </g>
+                  <g transform="translate(62 470)">
+                    <ellipse cx="0" cy="25" rx="18" ry="7" fill="rgba(0,0,0,.26)"/>
+                    <circle cx="0" cy="0" r="21" fill="#f5f0e2" stroke="#ff7052" stroke-width="5"/>
+                    <text x="0" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#1a2f27" font-family="Arial, sans-serif">40</text>
+                  </g>
+                  <!-- 信号灯 -->
+                  <g transform="translate(463 371)">
+                    <rect x="-9" y="-3" width="20" height="46" rx="6" fill="#091511" stroke="#315145" stroke-width="1.4"/>
+                    <circle cx="1" cy="8" r="4" fill="#5b2e27"/>
+                    <circle cx="1" cy="20" r="4" fill="#59471e"/>
+                    <circle cx="1" cy="32" r="4" fill="#3a4a1c"/>
+                    <circle class="hero-light" cx="1" cy="32" r="7.5" fill="#cdf65a"/>
+                  </g>
+
+                  <!-- 自车 -->
+                  <g transform="translate(300 510) scale(0.82)" style="--car-body:#cdf65a;--car-glass:#10241c;--car-roof:#183327">
+                    <use href="#top-car" x="-56" y="-74" width="112" height="148"/>
+                  </g>
+
+                  <!-- 检测框与置信度标签 -->
+                  <g class="hero-dets">
+                    <!-- 前车 -->
+                    <rect x="450" y="190" width="112" height="114" rx="10" fill="rgba(205,246,90,.06)" stroke="#cdf65a" stroke-width="1.8" stroke-dasharray="5 5"/>
+                    <g transform="translate(448 158)">
+                      <rect width="116" height="27" rx="8" fill="#cdf65a"/>
+                      <circle cx="13" cy="13.5" r="3" fill="#10231c"/>
+                      <text x="22" y="18.5" class="hero-tag-text">前车 · 0.97</text>
+                    </g>
+                    <!-- 行人 -->
+                    <rect x="56" y="208" width="64" height="72" rx="10" fill="rgba(205,246,90,.06)" stroke="#cdf65a" stroke-width="1.8" stroke-dasharray="5 5"/>
+                    <g transform="translate(34 176)">
+                      <rect width="110" height="27" rx="8" fill="#cdf65a"/>
+                      <circle cx="13" cy="13.5" r="3" fill="#10231c"/>
+                      <text x="22" y="18.5" class="hero-tag-text">行人 · 0.96</text>
+                    </g>
+                    <!-- 限速标志 -->
+                    <rect x="30" y="436" width="64" height="66" rx="10" fill="rgba(205,246,90,.06)" stroke="#cdf65a" stroke-width="1.8" stroke-dasharray="5 5"/>
+                    <g transform="translate(20 404)">
+                      <rect width="132" height="27" rx="8" fill="#cdf65a"/>
+                      <circle cx="13" cy="13.5" r="3" fill="#10231c"/>
+                      <text x="22" y="18.5" class="hero-tag-text">限速 40 · 0.92</text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="hero-stage-foot" aria-hidden="true"><span><i></i>绿色虚线 = 规划路径</span><span>目标：路口右转 · 减速至 25 km/h</span></div>
+          </div>
+          <div class="hero-note">
+            <span class="hero-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
+            <div><small>此刻的系统在做什么？</small><strong>感知 3 个目标 → 决策右转 → 控制减速</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="core-question reveal">
+          <div class="core-label"><span>核心问题</span><b aria-hidden="true">Q</b></div>
+          <p>当行人突然从盲区走出，汽车如何在<strong>不到一秒</strong>内，把“看见”变成“安全停下”？</p>
+          <div class="core-tags" aria-label="三个关键环节"><span>感知</span><i>→</i><span>决策</span><i>→</i><span>控制</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 工作原理 -->
+    <section class="section principle-section" id="principle" aria-labelledby="principle-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-no">01</span><span>人工智能工作原理</span><i></i></div>
+            <h2 id="principle-title">AI 不是魔法，<br>更像一位<span class="hl">不断练习的学员</span>。</h2>
+          </div>
+          <p class="lead">它不靠背下每一条路，而是从海量数据中找规律，在试错里调整参数，再用一条条规则和安全约束把“会预测”变成“能安全行动”。点一点左侧的成长日志，看看这位“AI 学员”怎样进步。</p>
+        </div>
+
+        <div class="principle-grid">
+          <article class="learner-panel reveal" id="learnPanel" aria-label="AI 学员成长日志互动面板">
+            <div class="learner-head">
+              <div>
+                <span class="panel-overline">AI 学员成长日志</span>
+                <h3>三步，看懂机器学习</h3>
+              </div>
+              <span class="chip chip-lime">点击切换 · 概念示意</span>
+            </div>
+
+            <div class="learn-tabs" role="tablist" aria-label="AI 学习的三个阶段">
+              <button class="learn-tab is-active" id="learnTab1" type="button" role="tab" aria-selected="true" aria-controls="learnPanel1" data-learn-step="1"><span class="tab-no">01</span><span>看例子</span></button>
+              <button class="learn-tab" id="learnTab2" type="button" role="tab" aria-selected="false" aria-controls="learnPanel2" data-learn-step="2" tabindex="-1"><span class="tab-no">02</span><span>找规律</span></button>
+              <button class="learn-tab" id="learnTab3" type="button" role="tab" aria-selected="false" aria-controls="learnPanel3" data-learn-step="3" tabindex="-1"><span class="tab-no">03</span><span>试错修正</span></button>
+            </div>
+
+            <div class="learn-panels">
+              <div class="learn-panel is-active" id="learnPanel1" role="tabpanel" aria-labelledby="learnTab1" data-learn-panel="1">
+                <div class="learn-art art-data" aria-hidden="true">
+                  <div class="sample-card card-a"><span class="sample-chip">图片</span><svg class="icon"><use href="#i-walk"></use></svg><strong>行人</strong><small>标注：横穿</small></div>
+                  <div class="sample-card card-b"><span class="sample-chip">点云</span><svg class="icon"><use href="#i-car-side"></use></svg><strong>前车</strong><small>标注：减速</small></div>
+                  <div class="sample-card card-c"><span class="sample-chip">回波</span><svg class="icon"><use href="#i-sign"></use></svg><strong>限速牌</strong><small>标注：40 km/h</small></div>
+                  <div class="sample-count"><span>× 100,000<sup>+</sup></span><small>带标注的“例题”</small></div>
+                </div>
+                <div class="learn-copy">
+                  <span class="learn-kicker">STEP 01 · 数据</span>
+                  <h4>先看大量“例题”</h4>
+                  <p>给模型看成千上万张标注过的道路画面、点云和驾驶记录，让它反复看到“输入”与“正确答案”是如何配对的。</p>
+                  <div class="learn-analogy"><span>类比</span>就像刷题前先看例题：不是背下某一张图，而是积累经验。</div>
+                </div>
+              </div>
+
+              <div class="learn-panel" id="learnPanel2" role="tabpanel" aria-labelledby="learnTab2" data-learn-panel="2" hidden>
+                <div class="learn-art art-model" aria-hidden="true">
+                  <div class="model-col model-in">
+                    <span class="art-label">输入</span>
+                    <span class="model-pill">图像像素</span>
+                    <span class="model-pill">点云轮廓</span>
+                    <span class="model-pill">雷达回波</span>
+                  </div>
+                  <div class="model-arrow"><svg class="icon"><use href="#i-arrow-right"></use></svg><small>模型找规律</small></div>
+                  <div class="model-col model-out">
+                    <span class="art-label">输出（概率示例）</span>
+                    <div class="pred-row"><span>行人</span><b>94%</b></div>
+                    <div class="pred-bar"><i style="width:94%"></i></div>
+                    <div class="pred-row"><span>前车</span><b>97%</b></div>
+                    <div class="pred-bar is-sky"><i style="width:97%"></i></div>
+                  </div>
+                </div>
+                <div class="learn-copy">
+                  <span class="learn-kicker">STEP 02 · 模型</span>
+                  <h4>从数据里“找规律”</h4>
+                  <p>模型不是把图片存进硬盘，而是用许多可调整的参数，把像素、点云和预测结果联系起来：这是什么？它可能怎么动？</p>
+                  <div class="learn-analogy"><span>类比</span>做多了题，你会总结出“看到什么线索，就大概是什么题型”。</div>
+                </div>
+              </div>
+
+              <div class="learn-panel" id="learnPanel3" role="tabpanel" aria-labelledby="learnTab3" data-learn-panel="3" hidden>
+                <div class="learn-art art-loop" aria-hidden="true">
+                  <div class="loop-node"><small>1</small><strong>做出预测</strong><span>“前方是直行”</span></div>
+                  <svg class="icon loop-arrow"><use href="#i-arrow-right"></use></svg>
+                  <div class="loop-node"><small>2</small><strong>对比结果</strong><span>“实际在横穿”</span></div>
+                  <svg class="icon loop-arrow"><use href="#i-arrow-right"></use></svg>
+                  <div class="loop-node is-key"><small>3</small><strong>修正参数</strong><span>误差 ↓ 再试一次</span></div>
+                  <div class="loop-return"><svg class="icon"><use href="#i-loop"></use></svg><span>一遍遍循环，模型越来越稳</span></div>
+                </div>
+                <div class="learn-copy">
+                  <span class="learn-kicker">STEP 03 · 反馈</span>
+                  <h4>在试错中“修正参数”</h4>
+                  <p>预测错了，就计算误差、调整内部参数，再用新数据试一次。大量循环之后，模型才逐渐学会识别与预测。</p>
+                  <div class="learn-analogy"><span>类比</span>错题不是终点：弄懂为什么错，下一次才会更接近正确答案。</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <div class="principle-copy reveal" style="--delay:100ms">
+            <span class="mini-label">一句话拆开看</span>
+            <h3>不是背住每条路，<br>而是学会<span class="hl">从数据中找规律</span>。</h3>
+            <p>自动驾驶不是“一个大模型包打天下”。它像一支配合默契的球队：模型从数据里学习规律，工程系统再用规则、冗余和反馈闭环，把规律变成安全、可控的行动。</p>
+            <div class="formula" aria-label="自动驾驶人工智能的组成示意">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-data"></use></svg>数据经验</span>
+              <i aria-hidden="true">→</i>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg>模型预测</span>
+              <i aria-hidden="true">→</i>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-rule"></use></svg>规则约束</span>
+              <i aria-hidden="true">→</i>
+              <span class="formula-loop"><svg class="icon" aria-hidden="true"><use href="#i-loop"></use></svg>反馈修正</span>
+            </div>
+            <ul class="concept-list">
+              <li>
+                <span class="concept-no">01</span>
+                <div><h4>数据是“驾校教材”</h4><p>带标注的图片、点云与驾驶记录，让模型看到大量“输入—答案”的配对。</p></div>
+              </li>
+              <li>
+                <span class="concept-no">02</span>
+                <div><h4>模型是“会调整的公式”</h4><p>训练不断修正参数，让预测更接近真实答案。模型越会找规律，泛化到新场景的能力通常越强。</p></div>
+              </li>
+              <li>
+                <span class="concept-no">03</span>
+                <div><h4>规则是“安全护栏”</h4><p>限速、让行、最小安全距离等约束，不交给 AI 自由发挥，而由工程系统明确兜底。</p></div>
+              </li>
+            </ul>
+            <p class="principle-note"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>这是帮助入门的简化视角。真实系统还包含大量传感器融合、仿真测试、冗余设计与安全验证。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 数据流程 -->
+    <section class="section section--dark flow-section" id="flow" aria-labelledby="flow-title">
+      <div class="container">
+        <div class="section-head section-head--dark reveal">
+          <div>
+            <div class="eyebrow eyebrow--light"><span class="eyebrow-no">02</span><span>从输入到输出</span><i></i></div>
+            <h2 id="flow-title">从一束光，<br>到一次刹车。</h2>
+          </div>
+          <p class="lead">点选任意环节，或让数据流自己跑一遍。看清现实世界怎样被“翻译”成数据、目标、意图，最后变成方向盘转角与制动力。</p>
+        </div>
+
+        <div class="flow-board reveal">
+          <div class="flow-top">
+            <span class="flow-board-label"><i></i>一次完整的决策循环</span>
+            <button class="flow-play" id="flowPlay" type="button" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+              <span id="flowPlayText">播放数据流</span>
+            </button>
+          </div>
+
+          <div class="flow-track" id="flowTrack" role="tablist" aria-label="自动驾驶数据流程">
+            <button class="flow-node is-active" id="flowTab0" type="button" role="tab" aria-selected="true" aria-controls="flowDetail" data-flow="0">
+              <span class="flow-node-top"><span class="flow-index">01</span><span class="flow-node-icon"><svg class="icon" aria-hidden="true"><use href="#i-sensor"></use></svg></span></span>
+              <span class="flow-node-title">传感器采集</span><span class="flow-node-sub">把世界变成数据</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            <button class="flow-node" id="flowTab1" type="button" role="tab" aria-selected="false" aria-controls="flowDetail" data-flow="1" tabindex="-1">
+              <span class="flow-node-top"><span class="flow-index">02</span><span class="flow-node-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></span></span>
+              <span class="flow-node-title">感知</span><span class="flow-node-sub">看懂道路上有谁</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            <button class="flow-node" id="flowTab2" type="button" role="tab" aria-selected="false" aria-controls="flowDetail" data-flow="2" tabindex="-1">
+              <span class="flow-node-top"><span class="flow-index">03</span><span class="flow-node-icon"><svg class="icon" aria-hidden="true"><use href="#i-predict"></use></svg></span></span>
+              <span class="flow-node-title">预测</span><span class="flow-node-sub">猜一猜下一步</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            <button class="flow-node" id="flowTab3" type="button" role="tab" aria-selected="false" aria-controls="flowDetail" data-flow="3" tabindex="-1">
+              <span class="flow-node-top"><span class="flow-index">04</span><span class="flow-node-icon"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span></span>
+              <span class="flow-node-title">规划决策</span><span class="flow-node-sub">选出最合适的动作</span>
+            </button>
+            <span class="flow-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+            <button class="flow-node" id="flowTab4" type="button" role="tab" aria-selected="false" aria-controls="flowDetail" data-flow="4" tabindex="-1">
+              <span class="flow-node-top"><span class="flow-index">05</span><span class="flow-node-icon"><svg class="icon" aria-hidden="true"><use href="#i-control"></use></svg></span></span>
+              <span class="flow-node-title">线控执行</span><span class="flow-node-sub">把轨迹变成动作</span>
+            </button>
+          </div>
+
+          <div class="flow-return" aria-hidden="true">
+            <span class="return-line"></span>
+            <span class="return-text"><svg class="icon"><use href="#i-loop"></use></svg>执行结果进入下一轮感知，形成闭环</span>
+            <span class="return-line"></span>
+          </div>
+
+          <div class="flow-detail" id="flowDetail" role="tabpanel" aria-labelledby="flowTab0" aria-live="polite">
+            <div class="flow-detail-lead">
+              <span class="flow-detail-step">阶段 01 / 05 · 输入</span>
+              <h3>传感器采集</h3>
+              <p>车辆全身都是“感官”：它们把光、无线电回波和车轮运动，变成计算机能读的数据。</p>
+            </div>
+            <div class="flow-detail-points">
+              <div><span>输入</span><p>光、无线电回波、车轮脉冲、卫星定位信号</p></div>
+              <div><span>处理</span><p>摄像头、激光雷达、毫米波雷达等持续采样，并完成时间同步与标定</p></div>
+              <div><span>输出</span><p>图像、点云、距离 / 速度、车辆位姿</p></div>
+            </div>
+            <div class="flow-detail-note"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><p>这一环节只负责“收数据”，还不知道画面里是什么。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 感知实验 -->
+    <section class="section perception-section" id="perception" aria-labelledby="perception-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-no">03</span><span>感知实验 · LAB 01</span><i></i></div>
+            <h2 id="perception-title">给汽车装上“感官”，<br>再蒙住其中<span class="hl">几只眼</span>。</h2>
+          </div>
+          <p class="lead">摄像头看得懂颜色和文字，激光雷达测得出精确距离，毫米波雷达擅长测速、受雨雾影响较小。没有一种传感器能在所有天气里拿满分——切换天气、开关传感器，观察融合结果怎样变化。</p>
+        </div>
+
+        <div class="lab perception-lab reveal" id="perceptionLab">
+          <div class="lab-head">
+            <div class="lab-head-title">
+              <span class="lab-no">LAB 01</span>
+              <h3>多传感器融合工作台</h3>
+            </div>
+            <div class="lab-head-meta">
+              <span class="sim-badge">模拟演示</span>
+              <button class="text-btn" id="perceptionReset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>重置实验</button>
+            </div>
+          </div>
+
+          <div class="lab-body perception-grid">
+            <div class="lab-visual">
+              <div class="scene-hud">
+                <span>俯视道路 · 场景真值</span>
+                <span class="scene-status" id="sceneWeatherLabel">白天晴朗</span>
+              </div>
+              <div class="scene-svg-wrap">
+                <svg id="perceptionSvg" class="scene-svg p-scene" viewBox="0 0 620 470" role="img" aria-labelledby="perceptionSvgTitle perceptionSvgDesc" data-weather="clear">
+                  <title id="perceptionSvgTitle">模拟演示：自动驾驶多传感器感知的俯视道路场景</title>
+                  <desc id="perceptionSvgDesc">俯视道路：一辆自动驾驶汽车位于画面下方，前方有前车、横穿行人、限速标志和骑行者。图中将显示各传感器的覆盖范围与融合识别框。</desc>
+                  <defs>
+                    <pattern id="pDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#eef6dd" opacity=".1"/></pattern>
+                    <linearGradient id="pCamCone" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cdf65a" stop-opacity=".24"/><stop offset=".55" stop-color="#cdf65a" stop-opacity=".06"/><stop offset="1" stop-color="#cdf65a" stop-opacity="0"/></linearGradient>
+                    <filter id="pFogBlur" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="20"/></filter>
+                  </defs>
+                  <rect width="620" height="470" fill="#0c1c17"/>
+                  <rect width="620" height="470" fill="url(#pDots)"/>
+
+                  <!-- 街区与街景 -->
+                  <g fill="#11261f" stroke="#203b30" stroke-width="1.3">
+                    <rect x="20" y="22" width="122" height="112" rx="14"/>
+                    <rect x="20" y="318" width="122" height="130" rx="14"/>
+                    <rect x="500" y="32" width="98" height="102" rx="14"/>
+                    <rect x="506" y="318" width="92" height="130" rx="14"/>
+                  </g>
+                  <g fill="#1c3a2d" stroke="#2e5445" stroke-width="1.1">
+                    <circle cx="70" cy="232" r="12"/><circle cx="122" cy="246" r="7"/><circle cx="62" cy="302" r="8"/><circle cx="550" cy="244" r="11"/><circle cx="520" cy="292" r="7"/>
+                  </g>
+                  <g fill="none" stroke="#264538" stroke-width="1.4">
+                    <path d="M34 42h30M34 52h48M34 62h22M512 50h32M512 60h48M518 336h30M518 346h46"/>
+                  </g>
+
+                  <!-- 道路 -->
+                  <rect x="170" y="0" width="310" height="470" fill="#1b3029"/>
+                  <path d="M181 0V470M477 0V470" fill="none" stroke="#567567" stroke-width="2" opacity=".65"/>
+                  <path d="M264 0V470" fill="none" stroke="#f3f0e7" stroke-width="2" opacity=".26" stroke-dasharray="12 14"/>
+                  <path d="M445 0V470" fill="none" stroke="#f3f0e7" stroke-width="2" opacity=".28" stroke-dasharray="4 11"/>
+                  <g fill="#f3f0e7" opacity=".34">
+                    <rect x="186" y="250" width="15" height="32" rx="2"/><rect x="214" y="250" width="15" height="32" rx="2"/><rect x="242" y="250" width="15" height="32" rx="2"/><rect x="270" y="250" width="15" height="32" rx="2"/><rect x="298" y="250" width="15" height="32" rx="2"/><rect x="326" y="250" width="15" height="32" rx="2"/><rect x="354" y="250" width="15" height="32" rx="2"/><rect x="382" y="250" width="15" height="32" rx="2"/><rect x="410" y="250" width="15" height="32" rx="2"/><rect x="438" y="250" width="15" height="32" rx="2"/>
+                  </g>
+                  <rect x="181" y="300" width="296" height="4" rx="2" fill="#f3f0e7" opacity=".3"/>
+
+                  <!-- 传感器覆盖范围 -->
+                  <g data-sensor-layer="camera">
+                    <path d="M350 374L74-20h552z" fill="url(#pCamCone)"/>
+                    <path d="M350 374L74-20M350 374L626-20" fill="none" stroke="#cdf65a" stroke-width="1.5" opacity=".28" stroke-dasharray="5 8"/>
+                  </g>
+                  <g data-sensor-layer="lidar" fill="none">
+                    <circle cx="350" cy="396" r="306" stroke="#7fd5ff" stroke-width="1.8" opacity=".45" stroke-dasharray="4 8"/>
+                    <circle cx="350" cy="396" r="206" stroke="#7fd5ff" stroke-width="1.4" opacity=".2" stroke-dasharray="3 9"/>
+                  </g>
+                  <g data-sensor-layer="radar" fill="none">
+                    <circle cx="350" cy="396" r="368" stroke="#ffc266" stroke-width="1.8" opacity=".42" stroke-dasharray="2 10"/>
+                  </g>
+
+                  <!-- 场景中的真实目标（世界真值） -->
+                  <g transform="translate(350 140) scale(0.56)" style="--car-body:#eeeee4;--car-glass:#14271f;--car-roof:#1c352b;--tail-light:#ff7557">
+                    <use href="#top-car" x="-56" y="-74" width="112" height="148"/>
+                  </g>
+                  <g transform="translate(408 268)">
+                    <ellipse cx="0" cy="11" rx="14" ry="7" fill="rgba(0,0,0,.28)"/>
+                    <rect x="-9" y="1" width="6" height="15" rx="3" fill="#ffcf7a" transform="rotate(22 -6 8)"/>
+                    <rect x="2" y="1" width="6" height="15" rx="3" fill="#ffcf7a" transform="rotate(-24 5 8)"/>
+                    <ellipse cx="0" cy="0" rx="12" ry="8" fill="#ff8a63"/>
+                    <circle cx="0" cy="-8" r="6.5" fill="#ffd08a"/>
+                  </g>
+                  <g transform="translate(462 332)">
+                    <ellipse cx="0" cy="2" rx="12" ry="32" fill="rgba(0,0,0,.28)"/>
+                    <rect x="-3" y="-30" width="6" height="22" rx="3" fill="#091510"/>
+                    <rect x="-3" y="8" width="6" height="22" rx="3" fill="#091510"/>
+                    <rect x="-8" y="-13" width="16" height="31" rx="8" fill="#7fd5ff"/>
+                    <path d="M-12-4L-19 4M12-4L19 4" fill="none" stroke="#7fd5ff" stroke-width="5" stroke-linecap="round"/>
+                    <circle cx="0" cy="-20" r="7.5" fill="#ffcf7c"/>
+                    <path d="M-6-24h12" stroke="#1a3029" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+                  <g transform="translate(95 182)">
+                    <ellipse cx="0" cy="27" rx="20" ry="8" fill="rgba(0,0,0,.25)"/>
+                    <circle cx="0" cy="0" r="21" fill="#f5f0e2" stroke="#ff7052" stroke-width="5"/>
+                    <text x="0" y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#1a2f27" font-family="Arial, sans-serif">40</text>
+                    <rect x="-22" y="27" width="44" height="14" rx="7" fill="#28473a"/>
+                    <text x="0" y="37.5" text-anchor="middle" font-size="9" font-weight="700" fill="#dce9db">限速</text>
+                  </g>
+
+                  <!-- 天气叠层（不影响融合识别框） -->
+                  <g class="p-weather-layer" aria-hidden="true">
+                    <rect class="p-weather-night" width="620" height="470" fill="#061521"/>
+                    <g class="p-weather-fog" filter="url(#pFogBlur)" fill="#e3eae0">
+                      <ellipse cx="130" cy="140" rx="150" ry="46" opacity=".4"/>
+                      <ellipse cx="440" cy="208" rx="190" ry="54" opacity=".36"/>
+                      <ellipse cx="230" cy="345" rx="180" ry="42" opacity=".3"/>
+                      <ellipse cx="530" cy="392" rx="130" ry="38" opacity=".26"/>
+                    </g>
+                  </g>
+
+                  <!-- 自车 -->
+                  <circle class="p-ego-ping" cx="350" cy="398" r="26" fill="none" stroke="#cdf65a" stroke-width="1.6"/>
+                  <g transform="translate(350 402) scale(0.57)" style="--car-body:#cdf65a;--car-glass:#10241c;--car-roof:#183327">
+                    <use href="#top-car" x="-56" y="-74" width="112" height="148"/>
+                  </g>
+
+                  <!-- 融合识别结果，由 JS 动态绘制 -->
+                  <g id="pDetections"></g>
+                </svg>
+              </div>
+              <div class="scene-footer"><span><i class="legend-box"></i>识别框 = 融合结果</span><span>俯视示意 · 不按真实比例</span></div>
+            </div>
+
+            <div class="lab-console perception-console">
+              <div class="control-block">
+                <div class="control-label"><span>01</span>选择天气</div>
+                <div class="segmented" id="weatherControl" role="group" aria-label="选择天气场景">
+                  <button class="seg-btn is-active" type="button" data-weather="clear" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg>白天晴朗</button>
+                  <button class="seg-btn" type="button" data-weather="night" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>夜间</button>
+                  <button class="seg-btn" type="button" data-weather="fog" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-fog"></use></svg>雨雾</button>
+                </div>
+                <p class="control-hint" id="weatherHint">光线充足：摄像头能读懂标志和行人，三种传感器可以互相校验。</p>
+              </div>
+
+              <div class="control-block">
+                <div class="control-label"><span>02</span>开关传感器</div>
+                <div class="sensor-list">
+                  <button class="sensor-toggle is-on sensor-camera" type="button" role="switch" aria-checked="true" data-sensor="camera">
+                    <span class="sensor-icon"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></span>
+                    <span class="sensor-copy"><strong>摄像头</strong><small>颜色 · 文字 · 分类</small></span>
+                    <span class="sensor-state"><span class="switch-ui" aria-hidden="true"><i></i></span><span class="state-text">开启</span></span>
+                  </button>
+                  <button class="sensor-toggle is-on sensor-lidar" type="button" role="switch" aria-checked="true" data-sensor="lidar">
+                    <span class="sensor-icon"><svg class="icon" aria-hidden="true"><use href="#i-lidar"></use></svg></span>
+                    <span class="sensor-copy"><strong>激光雷达</strong><small>精确测距 · 3D 轮廓</small></span>
+                    <span class="sensor-state"><span class="switch-ui" aria-hidden="true"><i></i></span><span class="state-text">开启</span></span>
+                  </button>
+                  <button class="sensor-toggle is-on sensor-radar" type="button" role="switch" aria-checked="true" data-sensor="radar">
+                    <span class="sensor-icon"><svg class="icon" aria-hidden="true"><use href="#i-radar"></use></svg></span>
+                    <span class="sensor-copy"><strong>毫米波雷达</strong><small>测速 · 受雨雾影响较小</small></span>
+                    <span class="sensor-state"><span class="switch-ui" aria-hidden="true"><i></i></span><span class="state-text">开启</span></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="fusion-result">
+                <div class="fusion-head">
+                  <span class="fusion-title"><span>03</span>融合结果</span>
+                  <span class="fusion-count"><strong id="detectedCount">4</strong><small>/ 4 个目标</small></span>
+                </div>
+                <ul class="object-list" id="objectList" aria-label="目标识别结果"></ul>
+                <div class="risk-banner" id="perceptionRisk" role="status" aria-live="polite">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                  <span>4 个目标全部进入融合结果。不同传感器互相校验，让感知更完整、更可靠。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="lab-footnote"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>教学简化模型：不同天气对传感器的影响是预设规则，并非真实 AI 模型的识别结果。俯视图展示“场景真值”，方便你对照系统识别到了什么、漏掉了什么。</span></p>
+      </div>
+    </section>
+
+    <!-- 04 决策实验 -->
+    <section class="section section--sage decision-section" id="decision" aria-labelledby="decision-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-no">04</span><span>决策实验 · LAB 02</span><i></i></div>
+            <h2 id="decision-title">下一秒怎么选？<br>先当一回<span class="hl">安全决策员</span>。</h2>
+          </div>
+          <p class="lead">感知告诉你“发生了什么”，预测推测“可能发生什么”，决策则要在规则、安全和效率之间选出动作。三个路口突发场景，每次从 A / B / C 中选一个，再按下“执行决策”看看会发生什么。</p>
+        </div>
+
+        <div class="lab decision-lab reveal" id="decisionLab">
+          <div class="lab-head">
+            <div class="lab-head-title">
+              <span class="lab-no">LAB 02</span>
+              <h3>路口决策挑战</h3>
+            </div>
+            <div class="lab-head-meta decision-progress">
+              <span class="decision-step-label" id="decisionStepLabel">场景 1 / 3</span>
+              <ol class="decision-steps" id="decisionSteps" aria-label="挑战进度"></ol>
+              <span class="sim-badge">模拟演示</span>
+            </div>
+          </div>
+
+          <div class="lab-body decision-grid">
+            <div class="lab-visual">
+              <div class="scene-hud">
+                <span>十字路口 · 俯视推演</span>
+                <span class="scene-status" id="decisionSceneTag">场景 1 · 行人横穿</span>
+              </div>
+              <div class="scene-svg-wrap">
+                <svg id="decisionSvg" class="scene-svg d-scene" viewBox="0 0 620 480" role="img" aria-labelledby="decisionSvgTitle decisionSvgDesc" data-scenario="1">
+                  <title id="decisionSvgTitle">模拟演示：十字路口决策推演场景</title>
+                  <desc id="decisionSvgDesc">俯视十字路口，自动驾驶车辆正在接近斑马线，一名行人从右侧横穿马路。</desc>
+                  <defs>
+                    <pattern id="dDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#eef6dd" opacity=".09"/></pattern>
+                    <radialGradient id="dGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2c6350" stop-opacity=".5"/><stop offset="1" stop-color="#0c1d17" stop-opacity="0"/></radialGradient>
+                  </defs>
+                  <rect width="620" height="480" fill="#0c1c17"/>
+                  <circle cx="80" cy="70" r="200" fill="url(#dGlow)"/>
+                  <rect width="620" height="480" fill="url(#dDots)"/>
+                  <g id="decisionBase"></g>
+                  <g id="decisionActors"></g>
+                  <g id="decisionEffects"></g>
+                </svg>
+              </div>
+              <div class="scene-footer"><span id="decisionSceneCaption">场景 1 · 车辆接近斑马线，行人正在横穿</span><span>动画为规则推演</span></div>
+            </div>
+
+            <div class="lab-console decision-console">
+              <div class="decision-intro">
+                <span class="challenge-kicker" id="decisionKicker">场景 01 · 你的决定</span>
+                <h3 id="decisionTitle">斑马线前，行人突然迈步</h3>
+                <p id="decisionBrief">你正以 30 km/h 接近斑马线，右侧一名行人没有看车，正低头横穿。此时你会怎么做？</p>
+                <div class="decision-facts" id="decisionFacts"></div>
+              </div>
+
+              <div class="decision-options" id="decisionOptions" role="radiogroup" aria-labelledby="decisionTitle"></div>
+
+              <div class="decision-actions">
+                <button class="btn btn-dark" id="decisionRun" type="button" disabled><span id="decisionRunText">执行决策</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                <span class="decision-hint" id="decisionHint">先选择一个动作，再执行。</span>
+              </div>
+
+              <div class="decision-result" id="decisionResult" tabindex="-1" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </div>
+        <p class="lab-footnote"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>模拟推演只保留了理解“决策”所需的关键变量。真实自动驾驶系统会同时评估大量候选轨迹、安全边界与不确定性，并设置多层冗余与最小风险策略。</span></p>
+      </div>
+    </section>
+
+    <!-- 05 控制实验 -->
+    <section class="section control-section" id="control" aria-labelledby="control-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-no">05</span><span>控制实验 · LAB 03</span><i></i></div>
+            <h2 id="control-title">让车稳稳过弯，<br>靠的不是“一次打准”。</h2>
+          </div>
+          <p class="lead">规划给出“想去哪”，控制负责“怎么稳稳地到”。控制器不断比较目标路径和车辆当前位置，再根据偏差修正方向盘。拖动两个参数，让这辆车沿 S 弯平稳通过，看看“反应快”和“修正稳”如何配合。</p>
+        </div>
+
+        <div class="lab control-lab reveal" id="controlLab">
+          <div class="lab-head">
+            <div class="lab-head-title">
+              <span class="lab-no">LAB 03</span>
+              <h3>弯道循迹调参台</h3>
+            </div>
+            <div class="lab-head-meta">
+              <span class="sim-badge">模拟演示</span>
+              <button class="text-btn" id="controlReset" type="button"><svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg>重置参数</button>
+            </div>
+          </div>
+
+          <div class="lab-body control-grid">
+            <div class="lab-visual control-visual">
+              <div class="scene-hud">
+                <span>弯道循迹 · 实时仿真</span>
+                <span class="scene-status">简化 PD 反馈模型</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="controlCanvas" role="img" aria-label="模拟演示：车辆沿 S 形弯道循迹。点击开始循迹后，画面会实时显示行驶轨迹与横向偏差曲线。"></canvas></div>
+              <div class="control-hud" aria-live="off">
+                <div><span>实时偏差</span><strong id="controlError">0 cm</strong></div>
+                <div><span>最大偏差</span><strong id="controlMaxError">0 cm</strong></div>
+                <div><span>循迹进度</span><strong id="controlProgress">0%</strong></div>
+              </div>
+              <div class="scene-footer"><span>实线 = 实际轨迹</span><span>车道半宽 56 px · 1 px ≈ 3 cm</span></div>
+            </div>
+
+            <div class="lab-console control-console">
+              <div class="control-top">
+                <span class="challenge-kicker">控制调参台</span>
+                <h3>转向太软？太猛？亲手调一调</h3>
+                <p>每次微调后重新开始循迹，观察轨迹和偏差曲线。参数没有“越大越好”，配合得当才更平稳。</p>
+              </div>
+
+              <div class="preset-row" role="group" aria-label="参数预设">
+                <button class="preset-btn" type="button" data-kp="8" data-kd="2" aria-pressed="false"><strong>转向太软</strong><small>Kp 8 · Kd 2</small></button>
+                <button class="preset-btn" type="button" data-kp="32" data-kd="0" aria-pressed="false"><strong>容易画龙</strong><small>Kp 32 · Kd 0</small></button>
+                <button class="preset-btn" type="button" data-kp="24" data-kd="6" aria-pressed="true"><strong>均衡设置</strong><small>Kp 24 · Kd 6</small></button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="controlKp">转向力度 <span class="param-symbol">K<sub>p</sub></span></label>
+                  <output id="controlKpOut" for="controlKp">24</output>
+                </div>
+                <input id="controlKp" type="range" min="8" max="32" step="1" value="24" aria-describedby="controlKpHint">
+                <div class="slider-ends" id="controlKpHint"><span>修正得慢</span><span>修正得猛</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <label for="controlKd">提前修正 <span class="param-symbol">K<sub>d</sub></span></label>
+                  <output id="controlKdOut" for="controlKd">6</output>
+                </div>
+                <input id="controlKd" type="range" min="0" max="10" step="1" value="6" aria-describedby="controlKdHint">
+                <div class="slider-ends" id="controlKdHint"><span>只看当下偏差</span><span>更快抑制摆动</span></div>
+              </div>
+
+              <div class="control-actions">
+                <button class="btn btn-primary" id="controlRun" type="button"><span id="controlRunText">开始循迹</span><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></button>
+              </div>
+
+              <div class="control-feedback is-idle" id="controlFeedback" role="status" aria-live="polite">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                <span>准备就绪。点击“开始循迹”，看看这组参数能带你稳稳过弯吗？</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="lab-footnote"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>示意模型：用简化 PD 反馈与横向偏差动力学展示“测量误差 → 修正 → 再测量”的闭环，不对应真实车辆标定。真实线控系统还会考虑轮胎、执行器延迟、舒适性与冗余。</span></p>
+      </div>
+    </section>
+
+    <!-- 06 知识自测 -->
+    <section class="section quiz-section" id="quiz" aria-labelledby="quiz-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-no">06</span><span>知识自测 · QUIZ</span><i></i></div>
+            <h2 id="quiz-title">最后一关：<br>检验你的<span class="hl">驾驶直觉</span>。</h2>
+          </div>
+          <p class="lead">5 道单选题，大约 2 分钟。每题确认后会立即给出解析；答完还能看到逐题回顾。不用怕选错，错题才是最好的“训练数据”。</p>
+        </div>
+
+        <div class="quiz-shell reveal" id="quizShell">
+          <aside class="quiz-aside" aria-label="答题进度">
+            <div>
+              <div class="eyebrow eyebrow--light quiz-eyebrow"><span class="eyebrow-no">QUIZ</span><span>5 道题 · 约 2 分钟</span></div>
+              <h3>测测你的<br>“驾驶直觉”</h3>
+              <p>每题只有一个最佳答案。先自己判断，再让解析帮你把概念串起来。</p>
+            </div>
+            <div class="quiz-side-progress">
+              <div class="quiz-side-count"><span id="quizSideNum">01</span><small>/ 05</small></div>
+              <div class="quiz-progress"><span id="quizProgressBar"></span></div>
+              <div class="quiz-stats"><span>已答 <b id="quizAnswered">0</b></span><span>答对 <b id="quizCorrect">0</b></span></div>
+            </div>
+          </aside>
+          <div class="quiz-main" id="quizMain">
+            <!-- 由 JS 渲染题目与结果 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 应用价值与技术局限 -->
+    <section class="section impact-section" id="impact" aria-labelledby="impact-title">
+      <div class="container">
+        <div class="section-head section-head--dark reveal">
+          <div>
+            <div class="eyebrow eyebrow--light"><span class="eyebrow-no">07</span><span>应用价值与技术局限</span><i></i></div>
+            <h2 id="impact-title">值得期待，<br>也要知道它<br class="mobile-break"><span class="hl hl--lime">还做不到什么</span>。</h2>
+          </div>
+          <p class="lead">自动驾驶不会一夜之间“消灭交通事故”，也不是毫无用处的噱头。把它放回真实世界，才能看清它的价值、边界与下一步要翻越的山。</p>
+        </div>
+
+        <div class="impact-grid">
+          <article class="value-panel reveal">
+            <div class="panel-head-dark">
+              <span class="panel-overline">WHY IT MATTERS</span>
+              <h3>为什么值得期待？</h3>
+            </div>
+            <div class="value-list">
+              <div class="value-item">
+                <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+                <h4>更安全</h4>
+                <p>在系统足够可靠的前提下，减少酒驾、疲劳和分心等人为失误带来的风险。</p>
+              </div>
+              <div class="value-item">
+                <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
+                <h4>更高效</h4>
+                <p>更平顺的跟车、更合理的路线协同，有望缓解拥堵，并降低不必要的能耗。</p>
+              </div>
+              <div class="value-item">
+                <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#i-walk"></use></svg></span>
+                <h4>更包容</h4>
+                <p>为老年人、残障人士和不方便驾车的人，提供更有尊严的出行选择。</p>
+              </div>
+              <div class="value-item">
+                <span class="value-icon"><svg class="icon" aria-hidden="true"><use href="#i-data"></use></svg></span>
+                <h4>更广的应用</h4>
+                <p>无人配送、港口、矿区、园区接驳等限定场景，正在率先探索商业化落地。</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="limit-panel reveal" style="--delay:100ms">
+            <div class="panel-head-light">
+              <span class="panel-overline">REALITY CHECK</span>
+              <h3>还没到“满分”的地方</h3>
+            </div>
+            <ol class="limit-list">
+              <li><span class="limit-num">01</span><div><h4>长尾场景</h4><p>倒地的锥桶、突然窜出的动物、临时施工改道……罕见情况无穷无尽，很难靠数据穷举。</p></div></li>
+              <li><span class="limit-num">02</span><div><h4>感知会退化</h4><p>暴雨、浓雾、强光、遮挡都可能让传感器“看不清”。多传感器融合能缓解，但不是万能。</p></div></li>
+              <li><span class="limit-num">03</span><div><h4>预测充满不确定</h4><p>人会犹豫、会临时改变主意。预测模型只能给出概率，永远无法百分之百确定下一步。</p></div></li>
+              <li><span class="limit-num">04</span><div><h4>黑箱与伦理难题</h4><p>深度模型往往难以解释；紧急情况下如何权衡不同风险，也没有简单的标准答案。</p></div></li>
+              <li><span class="limit-num">05</span><div><h4>系统、法规与责任</h4><p>软件故障、网络攻击、事故责任划分、保险与准入法规，都仍在持续完善。</p></div></li>
+            </ol>
+          </article>
+        </div>
+
+        <div class="reality-strip reveal">
+          <span class="reality-mark" aria-hidden="true">!</span>
+          <div>
+            <h3>现实提醒：辅助驾驶 ≠ 自动驾驶</h3>
+            <p>目前多数量产乘用车处于组合驾驶辅助（L2）阶段，驾驶员仍需持续关注路况并随时接管；更高级别的自动驾驶只在部分限定场景开展测试或示范运营。</p>
+          </div>
+          <div class="reality-level"><strong>L0 → L5</strong><span>SAE 驾驶自动化分级</span></div>
+        </div>
+
+        <blockquote class="impact-quote reveal">
+          <svg class="icon quote-mark" aria-hidden="true"><use href="#i-quote"></use></svg>
+          <p>自动驾驶的价值，不是让机器“像人一样开车”，<br class="desktop-only">而是用工程系统，把不确定世界里的风险降到足够低。</p>
+        </blockquote>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand brand--light" href="#top" aria-label="智行实验室，返回首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><rect width="44" height="44" rx="13" fill="#cdf65a"/><path d="M22 9v25M13 18c3-5 15-5 18 0M9 25c5-9 21-9 26 0" fill="none" stroke="#10231c" stroke-width="3.2" stroke-linecap="round"/><circle cx="22" cy="32" r="2.6" fill="#10231c"/></svg>
+          </span>
+          <span class="brand-text"><strong>智行实验室</strong><small>AUTONOMY LAB</small></span>
+        </a>
+        <p>看懂自动驾驶的三件事：<br>感知、决策、控制。</p>
+      </div>
+      <div class="footer-col">
+        <h4>继续探索</h4>
+        <a href="#principle">工作原理</a>
+        <a href="#flow">数据流程</a>
+        <a href="#perception">感知实验</a>
+        <a href="#decision">决策实验</a>
+        <a href="#control">控制实验</a>
+        <a href="#quiz">知识自测</a>
+      </div>
+      <div class="footer-disclaimer">
+        <span class="sim-badge">模拟演示声明</span>
+        <p>本页面是面向大学一年级学生的交互式科普实验。所有识别结果、车辆运动、决策推演与评分均由浏览器中的简化规则和模型生成，仅用于教学演示，不代表任何真实商业自动驾驶系统的能力或输出，也不构成驾驶或安全建议。</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 智行实验室 · 交互科普网页</span>
+      <span>纯 HTML / CSS / JavaScript 实现 · 无需联网即可运行</span>
+    </div>
+  </footer>
+
+  <a class="back-to-top" id="backToTop" href="#top" aria-label="回到页面顶部">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+  </a>
+
+ <script src="app.js?v=20261220-3" defer></script>
+</body>
+</html>
